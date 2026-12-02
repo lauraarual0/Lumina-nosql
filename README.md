@@ -44,6 +44,9 @@ Execução da Primeira Funcionalidade
 Execução da Segunda Funcionalidade
 <img width="1831" height="878" alt="image" src="https://github.com/user-attachments/assets/b93efd34-d2a8-402b-8397-556d5af0a63a" />
 
+### Documentação da API (FastAPI / Swagger)
+<img width="1668" height="902" alt="image" src="https://github.com/user-attachments/assets/60d641ea-af64-42a7-b8ae-d9cbdaf26666" />
+
 ### Interface Web (Streamlit + FastAPI + Redis)
 <img width="1594" height="1021" alt="image" src="https://github.com/user-attachments/assets/00c60bad-c764-418e-b0a6-f995e63a1552" />
 <img width="1402" height="865" alt="image" src="https://github.com/user-attachments/assets/5c8a9306-171f-4b5a-bc45-653109e0ad45" />
