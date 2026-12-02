@@ -46,6 +46,7 @@ Execução da Segunda Funcionalidade
 
 ### Interface Web (Streamlit + FastAPI + Redis)
 <img width="1594" height="1021" alt="image" src="https://github.com/user-attachments/assets/00c60bad-c764-418e-b0a6-f995e63a1552" />
+<img width="1402" height="865" alt="image" src="https://github.com/user-attachments/assets/5c8a9306-171f-4b5a-bc45-653109e0ad45" />
 <img width="1813" height="884" alt="image" src="https://github.com/user-attachments/assets/ba2b960b-beb9-498e-a106-c39738147458" />
 <img width="1818" height="841" alt="image" src="https://github.com/user-attachments/assets/3854410e-615c-441e-b03e-50e8b366f797" />
 
