@@ -1,7 +1,7 @@
 // Seleciona ou cria o banco de dados
 use lumina_db;
 
-// Limpa as coleções caso você precise rodar o script mais de uma vez para testar
+// Limpa as coleções caso precise rodar o script mais de uma vez para testar
 db.usuarios.drop();
 db.trilhas.drop();
 
