@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from pymongo import MongoClient
+from neo4j import GraphDatabase
 import redis
 
 load_dotenv()
@@ -23,6 +24,10 @@ r = redis.Redis(
     password=os.getenv("REDIS_PASSWORD"),
     decode_responses=True
 )
+# Conexão com o Neo4j AuraDB (A4/A5)
+NEO4J_URI = os.getenv("NEO4J_URI")
+NEO4J_AUTH = (os.getenv("NEO4J_USERNAME"), os.getenv("NEO4J_PASSWORD"))
+neo4j_driver = GraphDatabase.driver(NEO4J_URI, auth=NEO4J_AUTH)
 
 # Garante que o Bloom Filter e o Count-Min Sketch existam no Redis
 def inicializar_estruturas_redis():
@@ -176,4 +181,59 @@ def estatisticas_redis():
     return {
         "usuarios_unicos_hoje_hll": usuarios_unicos,
         "acessos_por_trilha_cms": popularidade
+    }
+# ==========================================
+# ATIVIDADE 5: ANÁLISE AVANÇADA DE GRAFOS (NEO4J)
+# ==========================================
+
+@app.get("/grafos/recomendacoes/{email}")
+def recomendar_trilhas(email: str):
+    with neo4j_driver.session() as session:
+        # 1. Recomendação baseada em conteúdo (Tags em comum)
+        query_tags = """
+            MATCH (u:Usuario {email: $email})-[:VISUALIZOU]->(:Trilha)-[:POSSUI_TAG]->(tag:Tag)<-[:POSSUI_TAG]-(rec:Trilha)
+            WHERE NOT (u)-[:VISUALIZOU]->(rec)
+            RETURN rec.titulo AS trilha, collect(DISTINCT tag.nome) AS tags_em_comum, count(DISTINCT tag) AS score
+            ORDER BY score DESC
+        """
+        rec_tags = [r.data() for r in session.run(query_tags, email=email)]
+
+        # 2. Recomendação colaborativa (Usuários com interesses semelhantes)
+        query_colab = """
+            MATCH (u:Usuario {email: $email})-[:VISUALIZOU]->(:Trilha)<-[:VISUALIZOU]-(outro:Usuario)-[:VISUALIZOU]->(rec:Trilha)
+            WHERE u <> outro AND NOT (u)-[:VISUALIZOU]->(rec)
+            RETURN rec.titulo AS trilha, collect(DISTINCT outro.nome) AS visto_por, count(DISTINCT outro) AS relevancia
+            ORDER BY relevancia DESC
+        """
+        rec_colab = [r.data() for r in session.run(query_colab, email=email)]
+
+    return {
+        "email": email,
+        "por_tags": rec_tags,
+        "colaborativa": rec_colab
+    }
+
+
+@app.get("/grafos/centralidade")
+def analisar_centralidade():
+    with neo4j_driver.session() as session:
+        # Degree Centrality das Trilhas (total de conexões: criações, visualizações, avaliações e tags)
+        query_trilhas = """
+            MATCH (t:Trilha)-[r]-()
+            RETURN t.titulo AS trilha, count(r) AS grau_centralidade
+            ORDER BY grau_centralidade DESC
+        """
+        trilhas = [r.data() for r in session.run(query_trilhas)]
+
+        # Degree Centrality das Tags (quais temas conectam mais trilhas)
+        query_tags = """
+            MATCH (tag:Tag)-[r]-()
+            RETURN tag.nome AS tag, count(r) AS grau_centralidade
+            ORDER BY grau_centralidade DESC
+        """
+        tags = [r.data() for r in session.run(query_tags)]
+
+    return {
+        "trilhas_centrais": trilhas,
+        "tags_centrais": tags
     }

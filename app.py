@@ -50,7 +50,12 @@ else:
 # =========================================================================
 st.title("✨ Lumina — Curadoria Pedagógica Digital")
 
-aba1, aba2, aba3 = st.tabs(["📚 Trilhas Pedagógicas", "📊 Relatórios (MongoDB)", "⚡ Estatísticas em Tempo Real (Redis)"])
+aba1, aba2, aba3, aba4 = st.tabs([
+    "📚 Trilhas",
+    "📊 Relatórios (MongoDB)",
+    "⚡ Métricas (Redis)",
+    "🕸️ Grafos e Recomendações (Neo4j)"
+])
 
 # -------------------------------------------------------------------------
 # ABA 1: TRILHAS (MongoDB + Count-Min Sketch)
@@ -123,3 +128,61 @@ with aba3:
         df_cms = pd.DataFrame(list(cms_data.items()), columns=["Trilha ID", "Acessos Estimados"])
         st.bar_chart(df_cms.set_index("Trilha ID"))
         st.dataframe(df_cms, use_container_width=True, hide_index=True)
+
+with aba4:
+    st.header("🕸️ Análise Avançada de Grafos (Neo4j — A5)")
+
+    # --- 1. Motor de Recomendação ---
+    st.subheader("🎯 Motor de Recomendação Pedagógica")
+    email_selecionado = st.selectbox(
+        "Selecione um professor para gerar recomendações:",
+        [
+            "laura.silva@escola.edu.br",
+            "renan.silva@escola.edu.br",
+            "ana.souza@escola.edu.br",
+            "carlos.lima@escola.edu.br",
+            "beatriz.alves@escola.edu.br"
+        ]
+    )
+
+    resp_rec = requests.get(f"{API_URL}/grafos/recomendacoes/{email_selecionado}")
+    if resp_rec.status_code == 200:
+        dados_rec = resp_rec.json()
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.markdown("**🏷️ Por Tags em Comum (Conteúdo)**")
+            if dados_rec["por_tags"]:
+                for item in dados_rec["por_tags"]:
+                    tags_str = ", ".join(item["tags_em_comum"])
+                    st.info(f"**{item['trilha']}**\n\nTags em comum: `{tags_str}` (Score: {item['score']})")
+            else:
+                st.write("Nenhuma recomendação nova por tags.")
+
+        with col2:
+            st.markdown("**🤝 Filtragem Colaborativa (Professores Similares)**")
+            if dados_rec["colaborativa"]:
+                for item in dados_rec["colaborativa"]:
+                    quem = ", ".join(item["visto_por"])
+                    st.success(f"**{item['trilha']}**\n\nTambém visualizada por: {quem}")
+            else:
+                st.write("Nenhuma recomendação colaborativa nova.")
+
+    st.divider()
+
+    # --- 2. Análise de Centralidade ---
+    st.subheader("🌐 Análise de Centralidade (Degree Centrality)")
+    resp_cent = requests.get(f"{API_URL}/grafos/centralidade")
+    if resp_cent.status_code == 200:
+        dados_cent = resp_cent.json()
+        c1, c2 = st.columns(2)
+
+        with c1:
+            st.markdown("**Trilhas mais conectadas da rede**")
+            df_trilhas = pd.DataFrame(dados_cent["trilhas_centrais"])
+            st.bar_chart(df_trilhas.set_index("trilha"))
+
+        with c2:
+            st.markdown("**Tags mais centrais da rede**")
+            df_tags = pd.DataFrame(dados_cent["tags_centrais"])
+            st.bar_chart(df_tags.set_index("tag"))
