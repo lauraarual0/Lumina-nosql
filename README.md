@@ -52,6 +52,8 @@ Execução da Segunda Funcionalidade
 <img width="1402" height="865" alt="image" src="https://github.com/user-attachments/assets/5c8a9306-171f-4b5a-bc45-653109e0ad45" />
 <img width="1813" height="884" alt="image" src="https://github.com/user-attachments/assets/ba2b960b-beb9-498e-a106-c39738147458" />
 <img width="1818" height="841" alt="image" src="https://github.com/user-attachments/assets/3854410e-615c-441e-b03e-50e8b366f797" />
+<img width="1549" height="840" alt="image" src="https://github.com/user-attachments/assets/0fdfe450-f2f6-4e66-b6bb-1ca178ddbf47" />
+
 
 ### Grafo no Neo4j AuraDB (A4)
 <img width="1584" height="625" alt="visualisation (2)" src="https://github.com/user-attachments/assets/a11643bf-99d4-404b-b219-03ae5095cb0d" />
